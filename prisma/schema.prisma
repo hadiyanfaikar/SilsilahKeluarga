@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     Person[]
+}
+
+model Person {
+  id          String   @id @default(cuid())
+  familyId    String
+  fullName    String
+  gender      String   // "LAKI-LAKI" or "PEREMPUAN"
+  birthDate   String?
+  deathDate   String?
+  birthPlace  String?
+  photoUrl    String?
+  notes       String?
+  generation  Int      @default(1)
+  fatherId    String?
+  motherId    String?
+  spouseId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  family      Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  father      Person?  @relation("ParentChild", fields: [fatherId], references: [id])
+  mother      Person?  @relation("MotherChild", fields: [motherId], references: [id])
+  spouse      Person?  @relation("SpouseRelation", fields: [spouseId], references: [id])
+  children    Person[] @relation("ParentChild")
+  childrenByMother Person[] @relation("MotherChild")
+  spouseOf    Person[] @relation("SpouseRelation")
+}
